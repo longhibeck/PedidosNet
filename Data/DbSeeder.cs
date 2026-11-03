@@ -17,6 +17,7 @@ public static class DbSeeder
     public static readonly Guid ProdutoMonitorId = Guid.Parse("aaaaaaaa-0004-0004-0004-000000000004");
     public static readonly Guid ProdutoWebcamId = Guid.Parse("aaaaaaaa-0005-0005-0005-000000000005");
     public static readonly Guid ProdutoHeadsetId = Guid.Parse("aaaaaaaa-0006-0006-0006-000000000006");
+    public static readonly Guid ProdutoMicrofoneId = Guid.Parse("aaaaaaaa-0007-0007-0007-000000000007");
 
     public static readonly Guid PedidoAnaId = Guid.Parse("99999999-0001-0001-0001-000000000001");
     public static readonly Guid PedidoBrunoId = Guid.Parse("99999999-0002-0002-0002-000000000002");
@@ -32,24 +33,28 @@ public static class DbSeeder
             new()
             {
                 Id = ClienteAnaId, Nome = "Ana Ferreira", Email = "ana.ferreira@pedidosnet.com.br",
+                Endereco = "Rua das Flores, 120 - Centro, São Paulo/SP",
                 Vip = true, Corporativo = false, Bloqueado = false,
                 DataCadastro = new DateTime(2024, 3, 10)
             },
             new()
             {
                 Id = ClienteBrunoId, Nome = "Bruno Salles", Email = "bruno.salles@pedidosnet.com.br",
+                Endereco = "Av. Paulista, 1500 - Bela Vista, São Paulo/SP",
                 Vip = false, Corporativo = true, Bloqueado = false,
                 DataCadastro = new DateTime(2024, 6, 22)
             },
             new()
             {
                 Id = ClienteCarlaId, Nome = "Carla Nunes", Email = "carla.nunes@pedidosnet.com.br",
+                Endereco = "Rua XV de Novembro, 45 - Centro, Curitiba/PR",
                 Vip = false, Corporativo = false, Bloqueado = false,
                 DataCadastro = new DateTime(2025, 1, 5)
             },
             new()
             {
                 Id = ClienteDaniloId, Nome = "Danilo Reis", Email = "danilo.reis@pedidosnet.com.br",
+                Endereco = "Rua da Praia, 300 - Centro Histórico, Porto Alegre/RS",
                 Vip = false, Corporativo = false, Bloqueado = true,
                 DataCadastro = new DateTime(2023, 11, 30)
             },
@@ -58,12 +63,13 @@ public static class DbSeeder
 
         var produtos = new List<Produto>
         {
-            new() { Id = ProdutoNotebookId, Nome = "Notebook Pro 15\"", Categoria = "Informática", Preco = 6500.00m, Estoque = 12 },
-            new() { Id = ProdutoMouseId, Nome = "Mouse Sem Fio", Categoria = "Periféricos", Preco = 90.00m, Estoque = 150 },
-            new() { Id = ProdutoTecladoId, Nome = "Teclado Mecânico", Categoria = "Periféricos", Preco = 350.00m, Estoque = 80 },
-            new() { Id = ProdutoMonitorId, Nome = "Monitor 27\" 144Hz", Categoria = "Informática", Preco = 1900.00m, Estoque = 25 },
-            new() { Id = ProdutoWebcamId, Nome = "Webcam Full HD", Categoria = "Periféricos", Preco = 260.00m, Estoque = 60 },
-            new() { Id = ProdutoHeadsetId, Nome = "Headset Gamer", Categoria = "Áudio", Preco = 430.00m, Estoque = 40 },
+            new() { Id = ProdutoNotebookId, Nome = "Notebook Pro 15\"", Categoria = "Informática", Preco = 6500.00m, Estoque = 12, Peso = 2.10m },
+            new() { Id = ProdutoMouseId, Nome = "Mouse Sem Fio", Categoria = "Periféricos", Preco = 90.00m, Estoque = 150, Peso = 0.10m },
+            new() { Id = ProdutoTecladoId, Nome = "Teclado Mecânico", Categoria = "Periféricos", Preco = 350.00m, Estoque = 80, Peso = 0.95m },
+            new() { Id = ProdutoMonitorId, Nome = "Monitor 27\" 144Hz", Categoria = "Informática", Preco = 1900.00m, Estoque = 25, Peso = 5.80m },
+            new() { Id = ProdutoWebcamId, Nome = "Webcam Full HD", Categoria = "Periféricos", Preco = 260.00m, Estoque = 60, Peso = 0.15m },
+            new() { Id = ProdutoHeadsetId, Nome = "Headset Gamer", Categoria = "Áudio", Preco = 430.00m, Estoque = 40, Peso = 0.35m },
+            new() { Id = ProdutoMicrofoneId, Nome = "Microfone", Categoria = "Áudio", Preco = 110.00m, Estoque = 20, Peso = 0.25m },
         };
         db.Produtos.AddRange(produtos);
 
@@ -71,6 +77,7 @@ public static class DbSeeder
         {
             Id = PedidoAnaId,
             ClienteId = ClienteAnaId,
+            EnderecoEntrega = "Rua das Flores, 120 - Centro, São Paulo/SP",
             Status = "Pago",
             DataCriacao = new DateTime(2025, 5, 12),
             Itens = new List<ItemPedido>
@@ -89,13 +96,14 @@ public static class DbSeeder
                 },
             }
         };
-        pedidoAna.Total = pedidoAna.Itens.Sum(i => i.Preco * i.Quantidade);
-        pedidoAna.Total -= pedidoAna.Total * 0.10m; // Ana é VIP: desconto já refletido no histórico
+        pedidoAna.CalcularTotal();
+        pedidoAna.AplicarCupom("VIP10", 0.10m); // Ana é VIP: desconto já refletido no histórico
 
         var pedidoBruno = new Pedido
         {
             Id = PedidoBrunoId,
             ClienteId = ClienteBrunoId,
+            EnderecoEntrega = "Av. Paulista, 1500 - Bela Vista, São Paulo/SP",
             Status = "Pendente",
             DataCriacao = new DateTime(2025, 6, 2),
             Itens = new List<ItemPedido>
@@ -114,12 +122,13 @@ public static class DbSeeder
                 },
             }
         };
-        pedidoBruno.Total = pedidoBruno.Itens.Sum(i => i.Preco * i.Quantidade);
+        pedidoBruno.CalcularTotal();
 
         var pedidoCarla = new Pedido
         {
             Id = PedidoCarlaId,
             ClienteId = ClienteCarlaId,
+            EnderecoEntrega = "Rua XV de Novembro, 45 - Centro, Curitiba/PR",
             Status = "Cancelado",
             DataCriacao = new DateTime(2025, 4, 18),
             Itens = new List<ItemPedido>
@@ -132,7 +141,7 @@ public static class DbSeeder
                 },
             }
         };
-        pedidoCarla.Total = pedidoCarla.Itens.Sum(i => i.Preco * i.Quantidade);
+        pedidoCarla.CalcularTotal();
 
         db.Pedidos.AddRange(pedidoAna, pedidoBruno, pedidoCarla);
 
