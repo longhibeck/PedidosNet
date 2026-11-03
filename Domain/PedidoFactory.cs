@@ -11,6 +11,7 @@ namespace PedidosNet.Domain
                 Id = Guid.NewGuid(),
                 ClienteId = cliente.Id,
                 DataCriacao = DateTime.Now,
+                EnderecoEntrega = cliente.Endereco,
                 Itens = itens.ToList()
             };
             pedido.CalcularTotal();

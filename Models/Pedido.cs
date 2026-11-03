@@ -6,6 +6,8 @@ public class Pedido
 
     public Guid ClienteId { get; set; }
     public Cliente? Cliente { get; set; }
+    public string EnderecoEntrega { get; set; } = string.Empty;
+    public string? CupomDesconto { get; set; }
 
     // ⚠️ Status como string solta — "magic string",
     // sem enum, sem State.
@@ -21,5 +23,10 @@ public class Pedido
     {
         
         Total = Itens.Sum(i => i.Preco * i.Quantidade);
+    }
+    public void AplicarCupom(string cupom, decimal percentual)
+    {
+        Total -= Total * percentual;
+        CupomDesconto = cupom;
     }
 }

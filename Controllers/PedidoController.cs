@@ -85,4 +85,35 @@ public class PedidoController : ControllerBase
 
         return Ok(pedido.Id);
     }
+    [HttpPost("kits")]
+    public async Task<IActionResult> CriarKit(CreatePedidoKitRequest request)
+    {
+        var cliente = await _context.Clientes.FindAsync(request.ClienteId);
+        if (cliente is null)
+            return BadRequest("Cliente não encontrado.");
+        if (cliente.Bloqueado)
+            return BadRequest("Cliente bloquado nao pode criar pedidos.");
+        var builder = new KitPromocionalBuilder(_pedidoFactory).ParaCliente(cliente);
+        try
+        {
+            foreach (var itemRequest in request.Itens)
+            {
+                var produto = await _context.Produtos.FindAsync(itemRequest.ProdutoId);
+                if (produto is null)
+                    return BadRequest($"Produto {itemRequest.ProdutoId} nao encontrado.");
+                builder.AddProduto(produto, itemRequest.Quantidade);
+            }
+
+            if (!string.IsNullOrWhiteSpace(request.CupomDesconto))
+                builder.AplicarCupom(request.CupomDesconto);
+            var pedido = builder.Build();
+            _context.Pedidos.Add(pedido);
+            await _context.SaveChangesAsync();
+            return Ok(pedido.Id);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
 }
