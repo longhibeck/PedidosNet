@@ -1,7 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PedidosNet.Data;
-using PedidosNet.Domain;
+using PedidosNet.Domain.Criacao;
+using PedidosNet.Domain.Descontos;
 using PedidosNet.DTOs;
 using PedidosNet.Models;
 
@@ -13,11 +14,13 @@ public class PedidoController : ControllerBase
 {
     private readonly AppDbContext _context;
     private readonly IPedidoFactory _pedidoFactory;
+    private readonly SeletorDeDescontos _seletorDescontos;
 
-    public PedidoController(AppDbContext context, IPedidoFactory pedidoFactory)
+    public PedidoController(AppDbContext context, IPedidoFactory pedidoFactory, SeletorDeDescontos seletorDescontos)
     {
         _context = context;
         _pedidoFactory = pedidoFactory;
+        _seletorDescontos = seletorDescontos;
     }
 
     [HttpGet]
@@ -70,21 +73,11 @@ public class PedidoController : ControllerBase
 
         var pedido = _pedidoFactory.Criar(cliente, itens);
 
-
-        // ⚠️ Regras de negócio direto no controller — o primeiro sinal amarelo
-        // piscando no painel . A partir daqui, cada nova regra
-        // (cliente corporativo, campanha, valor mínimo...) só engorda este método.
-        if (cliente.Vip)
-            pedido.Total -= pedido.Total * 0.10m;
-
-        if (pedido.Total > 2000)
-            pedido.Total -= pedido.Total * 0.05m;
-
-        _context.Pedidos.Add(pedido);
-        await _context.SaveChangesAsync();
-
-        return Ok(pedido.Id);
+        return await FinalizarPedido(pedido);
     }
+
+
+
     [HttpPost("kits")]
     public async Task<IActionResult> CriarKit(CreatePedidoKitRequest request)
     {
@@ -106,14 +99,23 @@ public class PedidoController : ControllerBase
 
             if (!string.IsNullOrWhiteSpace(request.CupomDesconto))
                 builder.AplicarCupom(request.CupomDesconto);
+            
             var pedido = builder.Build();
-            _context.Pedidos.Add(pedido);
-            await _context.SaveChangesAsync();
-            return Ok(pedido.Id);
+
+            return await FinalizarPedido(pedido);
         }
         catch (InvalidOperationException ex)
         {
             return BadRequest(ex.Message);
         }
+    }
+
+    private async Task<IActionResult> FinalizarPedido(Pedido pedido)
+    {
+        var strategies = _seletorDescontos.Selecionar(pedido);
+        pedido.AplicarDescontos(strategies);
+        _context.Pedidos.Add(pedido);
+        await _context.SaveChangesAsync();
+        return Ok(pedido.Id);
     }
 }

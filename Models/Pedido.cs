@@ -1,3 +1,5 @@
+using PedidosNet.Domain.Descontos;
+
 namespace PedidosNet.Models;
 
 public class Pedido
@@ -24,9 +26,12 @@ public class Pedido
         
         Total = Itens.Sum(i => i.Preco * i.Quantidade);
     }
-    public void AplicarCupom(string cupom, decimal percentual)
+    public void AplicarDescontos(IEnumerable<IDescontoStrategy> strategies)
     {
-        Total -= Total * percentual;
-        CupomDesconto = cupom;
+        foreach (var strategy in strategies)
+        {
+            var desconto = strategy.CalcularDesconto(this);
+            Total -= desconto;
+        }
     }
 }

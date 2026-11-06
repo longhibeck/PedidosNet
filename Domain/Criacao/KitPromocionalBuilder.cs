@@ -1,6 +1,6 @@
 ﻿using PedidosNet.Models;
 
-namespace PedidosNet.Domain;
+namespace PedidosNet.Domain.Criacao;
 
 public class KitPromocionalBuilder
 {
@@ -70,7 +70,7 @@ public class KitPromocionalBuilder
                 $"Kit preicsa ter no minimo {MinimoProdutosDistintos} produtos diferentes");
         var pedido = _pedidoFactory.Criar(_cliente, _itens);
         if (_cupomDesconto is not null)
-            pedido.AplicarCupom(_cupomDesconto, PercentualCupom);
+            pedido.CupomDesconto = _cupomDesconto;
         return pedido;
     }
 }

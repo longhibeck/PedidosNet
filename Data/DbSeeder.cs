@@ -66,7 +66,7 @@ public static class DbSeeder
             new() { Id = ProdutoNotebookId, Nome = "Notebook Pro 15\"", Categoria = "Informática", Preco = 6500.00m, Estoque = 12, Peso = 2.10m },
             new() { Id = ProdutoMouseId, Nome = "Mouse Sem Fio", Categoria = "Periféricos", Preco = 90.00m, Estoque = 150, Peso = 0.10m },
             new() { Id = ProdutoTecladoId, Nome = "Teclado Mecânico", Categoria = "Periféricos", Preco = 350.00m, Estoque = 80, Peso = 0.95m },
-            new() { Id = ProdutoMonitorId, Nome = "Monitor 27\" 144Hz", Categoria = "Informática", Preco = 1900.00m, Estoque = 25, Peso = 5.80m },
+            new() { Id = ProdutoMonitorId, Nome = "Monitor 27\" 144Hz", Categoria = "Informática", Preco = 1900.00m, Estoque = 25, Peso = 1.50m },
             new() { Id = ProdutoWebcamId, Nome = "Webcam Full HD", Categoria = "Periféricos", Preco = 260.00m, Estoque = 60, Peso = 0.15m },
             new() { Id = ProdutoHeadsetId, Nome = "Headset Gamer", Categoria = "Áudio", Preco = 430.00m, Estoque = 40, Peso = 0.35m },
             new() { Id = ProdutoMicrofoneId, Nome = "Microfone", Categoria = "Áudio", Preco = 110.00m, Estoque = 20, Peso = 0.25m },
@@ -97,7 +97,7 @@ public static class DbSeeder
             }
         };
         pedidoAna.CalcularTotal();
-        pedidoAna.AplicarCupom("VIP10", 0.10m); // Ana é VIP: desconto já refletido no histórico
+        //pedidoAna.AplicarCupom("VIP10", 0.10m); // Ana é VIP: desconto já refletido no histórico
 
         var pedidoBruno = new Pedido
         {
