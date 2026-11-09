@@ -12,5 +12,10 @@ public class SeletorDeDescontos
     }
 
     public IEnumerable<IDescontoStrategy> Selecionar(Pedido pedido)
-        => _strategiesEmOrdem.Where(s => s.AplicarPara(pedido));
+    {
+        var aplicaveis = _strategiesEmOrdem.Where(s => s.AplicarPara(pedido));
+        var exclusiva = aplicaveis.FirstOrDefault(s => s.Exclusiva);
+        return exclusiva is not null
+            ? new[] { exclusiva } : aplicaveis;
+    }
 }
