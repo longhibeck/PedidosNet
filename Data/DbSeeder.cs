@@ -30,34 +30,18 @@ public static class DbSeeder
 
         var clientes = new List<Cliente>
         {
-            new()
-            {
-                Id = ClienteAnaId, Nome = "Ana Ferreira", Email = "ana.ferreira@pedidosnet.com.br",
-                Endereco = "Rua das Flores, 120 - Centro, São Paulo/SP",
-                Vip = true, Corporativo = false, Bloqueado = false,
-                DataCadastro = new DateTime(2024, 3, 10)
-            },
-            new()
-            {
-                Id = ClienteBrunoId, Nome = "Bruno Salles", Email = "bruno.salles@pedidosnet.com.br",
-                Endereco = "Av. Paulista, 1500 - Bela Vista, São Paulo/SP",
-                Vip = false, Corporativo = true, Bloqueado = false,
-                DataCadastro = new DateTime(2024, 6, 22)
-            },
-            new()
-            {
-                Id = ClienteCarlaId, Nome = "Carla Nunes", Email = "carla.nunes@pedidosnet.com.br",
-                Endereco = "Rua XV de Novembro, 45 - Centro, Curitiba/PR",
-                Vip = false, Corporativo = false, Bloqueado = false,
-                DataCadastro = new DateTime(2025, 1, 5)
-            },
-            new()
-            {
-                Id = ClienteDaniloId, Nome = "Danilo Reis", Email = "danilo.reis@pedidosnet.com.br",
-                Endereco = "Rua da Praia, 300 - Centro Histórico, Porto Alegre/RS",
-                Vip = false, Corporativo = false, Bloqueado = true,
-                DataCadastro = new DateTime(2023, 11, 30)
-            },
+            new(ClienteAnaId, "Ana Ferreira", "ana.ferreira@pedidosnet.com.br",
+                new Endereco("15098-045", "Rua das Flores", "120", "Centro", "São Paulo","SP"),
+                SegmentoCliente.Vip, new DateTime(2024, 3, 10)),
+            new(ClienteBrunoId, "Bruno Salles", "bruno.salles@pedidosnet.com.br",
+                new Endereco("01310-100","Av. Paulista", "1500", "Bela Vista", "São Paulo", "SP"),
+                SegmentoCliente.Corporativo, new DateTime(2024, 6, 22)),
+            new(ClienteCarlaId, "Carla Nunes", "carla.nunes@pedidosnet.com.br",
+                new Endereco("01310-902", "Rua XV de Novembro", "45", "Centro", "Curitiba", "PR"),
+                SegmentoCliente.Normal, new DateTime(2025, 1, 5)),
+            new(ClienteDaniloId, "Danilo Reis", "danilo.reis@pedidosnet.com.br",
+                new Endereco("20040-020","Rua da Praia", "300", "Centro Histórico", "Porto Alegre", "RS"),
+                SegmentoCliente.Normal, new DateTime(2023, 11, 30), bloqueado: true),
         };
         db.Clientes.AddRange(clientes);
 
@@ -77,7 +61,6 @@ public static class DbSeeder
         {
             Id = PedidoAnaId,
             ClienteId = ClienteAnaId,
-            EnderecoEntrega = "Rua das Flores, 120 - Centro, São Paulo/SP",
             Status = "Pago",
             DataCriacao = new DateTime(2025, 5, 12),
             Itens = new List<ItemPedido>
@@ -103,7 +86,6 @@ public static class DbSeeder
         {
             Id = PedidoBrunoId,
             ClienteId = ClienteBrunoId,
-            EnderecoEntrega = "Av. Paulista, 1500 - Bela Vista, São Paulo/SP",
             Status = "Pendente",
             DataCriacao = new DateTime(2025, 6, 2),
             Itens = new List<ItemPedido>
@@ -128,7 +110,6 @@ public static class DbSeeder
         {
             Id = PedidoCarlaId,
             ClienteId = ClienteCarlaId,
-            EnderecoEntrega = "Rua XV de Novembro, 45 - Centro, Curitiba/PR",
             Status = "Cancelado",
             DataCriacao = new DateTime(2025, 4, 18),
             Itens = new List<ItemPedido>

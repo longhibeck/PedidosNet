@@ -6,12 +6,23 @@ namespace PedidosNet.Models;
 // Isso muda a partir do Módulo 1 (Factory Method).
 public class Cliente
 {
+  
+
     public Guid Id { get; set; }
     public string Nome { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
-    public string Endereco {  get; set; } = string.Empty;
-    public bool Vip { get; set; }
-    public bool Corporativo { get; set; }
+    public Endereco Endereco {  get; set; } = null!;
+    public SegmentoCliente Segmento {  get; private set; }
     public bool Bloqueado { get; set; }
     public DateTime DataCadastro { get; set; }
+    public Cliente(Guid id, string nome, string email, Endereco endereco, SegmentoCliente segmento, DateTime dataCadastro, bool bloqueado=false)
+    {
+        Id = id;
+        Nome = nome;
+        Email = email;
+        Endereco = endereco;
+        Segmento = segmento;
+        DataCadastro = dataCadastro;
+        Bloqueado = bloqueado;
+    }
 }

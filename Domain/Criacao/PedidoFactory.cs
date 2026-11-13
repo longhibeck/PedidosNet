@@ -22,8 +22,8 @@ namespace PedidosNet.Domain.Criacao
 
         private static string DefinirStatusInicial(Cliente cliente, decimal total)
         {
-            if (cliente.Corporativo && total > 5000) return "AguardandoValidacao";
-            if (cliente.Vip) return "EmAnalise";
+            if (cliente.Segmento == SegmentoCliente.Corporativo && total > 5000) return "AguardandoValidacao";
+            if (cliente.Segmento == SegmentoCliente.Vip) return "EmAnalise";
             return "Pendente";
 
         }

@@ -8,7 +8,7 @@ public class Pedido
 
     public Guid ClienteId { get; set; }
     public Cliente? Cliente { get; set; }
-    public string EnderecoEntrega { get; set; } = string.Empty;
+    public Endereco EnderecoEntrega { get; set; } = null!;
     public string? CupomDesconto { get; set; }
 
     // ⚠️ Status como string solta — "magic string",
