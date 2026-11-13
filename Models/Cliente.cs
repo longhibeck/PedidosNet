@@ -15,6 +15,9 @@ public class Cliente
     public SegmentoCliente Segmento {  get; private set; }
     public bool Bloqueado { get; set; }
     public DateTime DataCadastro { get; set; }
+
+    private Cliente() { } // Usado pelo EF Core
+
     public Cliente(Guid id, string nome, string email, Endereco endereco, SegmentoCliente segmento, DateTime dataCadastro, bool bloqueado=false)
     {
         Id = id;

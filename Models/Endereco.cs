@@ -4,13 +4,13 @@ namespace PedidosNet.Models;
 
 public sealed record Endereco
 {
-    public string Cep { get;}
-    public string Logradouro { get;}
-    public string Numero { get;}
-    public string Complemento { get;}
-    public string Bairro { get;}
-    public string Cidade { get;}
-    public string Estado { get;}
+    public string Cep { get; private set; }
+    public string Logradouro { get; private set; }
+    public string Numero { get; private set; }
+    public string Complemento { get; private set; }
+    public string Bairro { get; private set; }
+    public string Cidade { get; private set; }
+    public string Estado { get; private set; }
     public Endereco(string cep, string logradouro, string numero, string bairro, string cidade, string estado, string complemento="")
     {
         ValidarCep(cep);
