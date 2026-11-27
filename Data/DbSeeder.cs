@@ -30,19 +30,19 @@ public static class DbSeeder
 
         var clienteAna = new Cliente(ClienteAnaId, "Ana Ferreira", "ana.ferreira@pedidosnet.com.br",
             new Endereco("15098-045", "Rua das Flores", "120", "Centro", "São Paulo", "SP"),
-            SegmentoCliente.Vip, new DateTime(2024, 3, 10));
+            SegmentoCliente.Vip, 5000m, new DateTime(2024, 3, 10));
 
         var clienteBruno = new Cliente(ClienteBrunoId, "Bruno Salles", "bruno.salles@pedidosnet.com.br",
             new Endereco("01310-100", "Av. Paulista", "1500", "Bela Vista", "São Paulo", "SP"),
-            SegmentoCliente.Corporativo, new DateTime(2024, 6, 22));
+            SegmentoCliente.Corporativo, 12000m, new DateTime(2024, 6, 22));
 
         var clienteCarla = new Cliente(ClienteCarlaId, "Carla Nunes", "carla.nunes@pedidosnet.com.br",
             new Endereco("01310-902", "Rua XV de Novembro", "45", "Centro", "Curitiba", "PR"),
-            SegmentoCliente.Normal, new DateTime(2025, 1, 5));
+            SegmentoCliente.Normal, 3000m, new DateTime(2025, 1, 5));
 
         var clienteDanilo = new Cliente(ClienteDaniloId, "Danilo Reis", "danilo.reis@pedidosnet.com.br",
             new Endereco("20040-020", "Rua da Praia", "300", "Centro Histórico", "Porto Alegre", "RS"),
-            SegmentoCliente.Normal, new DateTime(2023, 11, 30), bloqueado: true);
+            SegmentoCliente.Normal, 2000m, new DateTime(2023, 11, 30), bloqueado: true);
 
         db.Clientes.AddRange(clienteAna, clienteBruno, clienteCarla, clienteDanilo);
 

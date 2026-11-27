@@ -52,6 +52,8 @@ public class PedidoController : ControllerBase
         var cliente = await _context.Clientes.FindAsync(request.ClienteId);
         if (cliente is null)
             return BadRequest("Cliente não encontrado.");
+        if (cliente.Bloqueado)
+            return BadRequest("Cliente bloqueado nao pode criar pedidos");
 
         var itens = new List<ItemPedido>();
 
@@ -60,6 +62,8 @@ public class PedidoController : ControllerBase
             var produto = await _context.Produtos.FindAsync(itemRequest.ProdutoId);
             if (produto is null)
                 return BadRequest($"Produto {itemRequest.ProdutoId} não encontrado.");
+            if (produto.Estoque < itemRequest.Quantidade)
+                return BadRequest($"Estoque insuficiente para {produto.Nome}.");
 
             itens.Add(new ItemPedido
             {
@@ -70,6 +74,9 @@ public class PedidoController : ControllerBase
                 Quantidade = itemRequest.Quantidade
             });
         }
+        var totalPedido = itens.Sum(i => i.Preco * i.Quantidade);
+        if (totalPedido > cliente.LimiteCredito)
+            return BadRequest("Limite de crédito insuficiente.");
 
         var pedido = _pedidoFactory.Criar(cliente, itens);
 
@@ -87,6 +94,7 @@ public class PedidoController : ControllerBase
         if (cliente.Bloqueado)
             return BadRequest("Cliente bloquado nao pode criar pedidos.");
         var builder = new KitPromocionalBuilder(_pedidoFactory).ParaCliente(cliente);
+        decimal totalKit = 0;
         try
         {
             foreach (var itemRequest in request.Itens)
@@ -94,12 +102,19 @@ public class PedidoController : ControllerBase
                 var produto = await _context.Produtos.FindAsync(itemRequest.ProdutoId);
                 if (produto is null)
                     return BadRequest($"Produto {itemRequest.ProdutoId} nao encontrado.");
+                if (produto.Estoque < itemRequest.Quantidade)
+                    return BadRequest($"Estoque insuficiente para {produto.Nome}.");
+
+                totalKit += produto.Preco * itemRequest.Quantidade;
                 builder.AddProduto(produto, itemRequest.Quantidade);
             }
 
             if (!string.IsNullOrWhiteSpace(request.CupomDesconto))
                 builder.AplicarCupom(request.CupomDesconto);
-            
+
+            if (totalKit > cliente.LimiteCredito)
+                return BadRequest("Limite de crédito insuficiente.");
+
             var pedido = builder.Build();
 
             return await FinalizarPedido(pedido);
