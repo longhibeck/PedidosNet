@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using PedidosNet.Data;
 using PedidosNet.Domain.Criacao;
 using PedidosNet.Domain.Descontos;
+using PedidosNet.Domain.Validacoes;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -32,6 +33,11 @@ builder.Services.AddScoped<IDescontoStrategy, DescontoCupom>();
 builder.Services.AddScoped<IDescontoStrategy, DescontoSemanaDosPais>();
 builder.Services.AddScoped<SeletorDeDescontos>();
 
+builder.Services.AddScoped<ClienteBloqueadoHandler>();
+builder.Services.AddScoped<EstoqueHandler>();
+builder.Services.AddScoped<LimiteCreditoHandler>();
+
+builder.Services.AddScoped<PedidoValidationChain>();
 
 var app = builder.Build();
 
