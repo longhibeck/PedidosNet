@@ -1,3 +1,4 @@
+using PedidosNet.Domain.Estados;
 using PedidosNet.Models;
 
 namespace PedidosNet.Data;
@@ -64,7 +65,6 @@ public static class DbSeeder
             ClienteId = ClienteAnaId,
             Cliente = clienteAna,
             EnderecoEntrega = clienteAna.Endereco,
-            Status = "Pago",
             DataCriacao = new DateTime(2025, 5, 12),
             Itens = new List<ItemPedido>
             {
@@ -83,7 +83,8 @@ public static class DbSeeder
             }
         };
         pedidoAna.CalcularTotal();
-        //pedidoAna.AplicarCupom("VIP10", 0.10m); // Ana é VIP: desconto já refletido no histórico
+        pedidoAna.CupomDesconto = "VIP10";
+        pedidoAna.AlterarEstado(new PedidoEmAnaliseState());
 
         var pedidoBruno = new Pedido
         {
@@ -91,7 +92,6 @@ public static class DbSeeder
             ClienteId = ClienteBrunoId,
             Cliente = clienteBruno,
             EnderecoEntrega = clienteBruno.Endereco,
-            Status = "Pendente",
             DataCriacao = new DateTime(2025, 6, 2),
             Itens = new List<ItemPedido>
             {
@@ -110,6 +110,7 @@ public static class DbSeeder
             }
         };
         pedidoBruno.CalcularTotal();
+        pedidoBruno.AlterarEstado(new PedidoPendenteState());
 
         var pedidoCarla = new Pedido
         {
@@ -117,7 +118,6 @@ public static class DbSeeder
             ClienteId = ClienteCarlaId,
             Cliente = clienteCarla,
             EnderecoEntrega = clienteCarla.Endereco,
-            Status = "Cancelado",
             DataCriacao = new DateTime(2025, 4, 18),
             Itens = new List<ItemPedido>
             {
@@ -130,6 +130,7 @@ public static class DbSeeder
             }
         };
         pedidoCarla.CalcularTotal();
+        pedidoCarla.AlterarEstado(new PedidoPendenteState());
 
         db.Pedidos.AddRange(pedidoAna, pedidoBruno, pedidoCarla);
 

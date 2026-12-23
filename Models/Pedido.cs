@@ -1,4 +1,6 @@
+using PedidosNet.Domain;
 using PedidosNet.Domain.Descontos;
+using PedidosNet.Domain.Estados;
 
 namespace PedidosNet.Models;
 
@@ -15,7 +17,9 @@ public class Pedido
     // sem enum, sem State.
     // Isso é o gatilho da dor que
     // resolvemos no Módulo 4 (State).
-    public string Status { get; set; } = string.Empty;
+    public PedidoStatus Status { get; private set; }
+
+    private IPedidoState? _estado;
 
     public decimal Total { get; set; }
     public DateTime DataCriacao { get; set; }
@@ -33,5 +37,36 @@ public class Pedido
             var desconto = strategy.CalcularDesconto(this);
             Total -= desconto;
         }
+    }
+
+    public Result Aprovar() => ObterEstado().Aprovar(this);
+    public Result Processar() => ObterEstado().Processar(this);
+    public Result Enviar() => ObterEstado().Enviar(this);
+    public Result Entregar() => ObterEstado().Entregar(this);
+
+    internal void AlterarEstado(IPedidoState novoEstado)
+    {
+        _estado = novoEstado;
+        Status = novoEstado.Status;
+    }
+
+    private IPedidoState ObterEstado()
+    {
+        return _estado ??= CriarEstado(Status);
+    }
+
+    private static IPedidoState CriarEstado(PedidoStatus status)
+    {
+        return status switch
+        {
+            PedidoStatus.AguardandoValidacao => new PedidoAguardandoValidacaoState(),
+            PedidoStatus.EmAnalise => new PedidoEmAnaliseState(),
+            PedidoStatus.Pendente => new PedidoPendenteState(),
+            PedidoStatus.Aprovado => new PedidoAprovadoState(),
+            PedidoStatus.Processando => new PedidoProcessandoState(),
+            PedidoStatus.Enviado => new PedidoEnviadoState(),
+            PedidoStatus.Entregue => new PedidoEntregueState(),
+            _ => throw new InvalidOperationException($"Estado de pedido invalido: {status}")
+        };
     }
 }
