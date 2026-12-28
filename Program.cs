@@ -13,6 +13,7 @@ builder.Services.AddControllers()
         // Corta o ciclo Pedido -> Itens -> ItemPedido -> Pedido -> ...
         // Fix definitivo (DTOs de resposta) entra organicamente mais adiante no curso.
         options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
     });
 
 builder.Services.AddDbContext<AppDbContext>(options =>

@@ -133,4 +133,91 @@ public class PedidoController : ControllerBase
         await _context.SaveChangesAsync();
         return Ok(pedido.Id);
     }
+
+    [HttpPost("{id:guid}/aprovar")]
+    public async Task<IActionResult> Aprovar(Guid id)
+    {
+        var pedido = await _context.Pedidos.FirstOrDefaultAsync(p => p.Id == id);
+        if (pedido is null) return NotFound();
+        var result = pedido.Aprovar();
+        if (!result.IsSuccess)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status422UnprocessableEntity,
+                title: "Transicao de estado invalida",
+                detail: result.ErrorMessage,
+                extensions: new Dictionary<string, object?>
+                {
+                    ["errorCode"] = result.ErrorCode
+                }
+                );
+        }
+        await _context.SaveChangesAsync();
+        return Ok(pedido);
+    }
+    [HttpPost("{id:guid}/processar")]
+    public async Task<IActionResult> Processar(Guid id)
+    {
+        var pedido = await _context.Pedidos.FirstOrDefaultAsync(p => p.Id == id);
+        if (pedido is null) return NotFound();
+        var result = pedido.Processar();
+        if (!result.IsSuccess)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status422UnprocessableEntity,
+                title: "Transicao de estado invalida",
+                detail: result.ErrorMessage,
+                extensions: new Dictionary<string, object?>
+                {
+                    ["errorCode"] = result.ErrorCode
+                }
+                );
+        }
+        await _context.SaveChangesAsync();
+        return Ok(pedido);
+    }
+
+    [HttpPost("{id:guid}/enviar")]
+    public async Task<IActionResult> Enviar(Guid id)
+    {
+        var pedido = await _context.Pedidos.FirstOrDefaultAsync(p => p.Id == id);
+        if (pedido is null) return NotFound();
+        var result = pedido.Enviar();
+        if (!result.IsSuccess)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status422UnprocessableEntity,
+                title: "Transicao de estado invalida",
+                detail: result.ErrorMessage,
+                extensions: new Dictionary<string, object?>
+                {
+                    ["errorCode"] = result.ErrorCode
+                }
+                );
+        }
+        await _context.SaveChangesAsync();
+        return Ok(pedido);
+    }
+
+    [HttpPost("{id:guid}/entregar")]
+    public async Task<IActionResult> Entregar(Guid id)
+    {
+        var pedido = await _context.Pedidos.FirstOrDefaultAsync(p => p.Id == id);
+        if (pedido is null) return NotFound();
+        var result = pedido.Entregar();
+        if (!result.IsSuccess)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status422UnprocessableEntity,
+                title: "Transicao de estado invalida",
+                detail: result.ErrorMessage,
+                extensions: new Dictionary<string, object?>
+                {
+                    ["errorCode"] = result.ErrorCode
+                }
+                );
+        }
+        await _context.SaveChangesAsync();
+        return Ok(pedido);
+    }
 }
