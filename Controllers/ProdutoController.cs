@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using PedidosNet.Data;
-using PedidosNet.Models;
+using PedidosNet.Infra.Data;
+using PedidosNet.Domain.Entities;
 
 namespace PedidosNet.Controllers;
 

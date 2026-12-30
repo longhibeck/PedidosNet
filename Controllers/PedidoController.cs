@@ -1,10 +1,13 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using PedidosNet.Data;
+using PedidosNet.Infra.Data;
 using PedidosNet.Domain.Criacao;
 using PedidosNet.Domain.Descontos;
 using PedidosNet.DTOs;
-using PedidosNet.Models;
+using PedidosNet.Domain.Entities;
+using PedidosNet.Domain.Validacoes;
+using PedidosNet.Application.Handlers;
+using PedidosNet.Application.Commands;
 
 namespace PedidosNet.Controllers;
 
@@ -15,12 +18,22 @@ public class PedidoController : ControllerBase
     private readonly AppDbContext _context;
     private readonly IPedidoFactory _pedidoFactory;
     private readonly SeletorDeDescontos _seletorDescontos;
+    private readonly PedidoValidationChain _validationChain;
+    private readonly AprovarPedidoHandler _aprovarHandler;
+    private readonly ProcessarPedidoHandler _processarHandler;
+    private readonly EnviarPedidoHandler _enviarHandler;
+    private readonly EntregarPedidoHandler _entregarHandler;
 
-    public PedidoController(AppDbContext context, IPedidoFactory pedidoFactory, SeletorDeDescontos seletorDescontos)
+    public PedidoController(AppDbContext context, IPedidoFactory pedidoFactory, SeletorDeDescontos seletorDescontos, PedidoValidationChain validationChain, AprovarPedidoHandler aprovarHandler, ProcessarPedidoHandler processarHandler, EnviarPedidoHandler enviarHandler, EntregarPedidoHandler entregarHandler)
     {
         _context = context;
         _pedidoFactory = pedidoFactory;
         _seletorDescontos = seletorDescontos;
+        _validationChain = validationChain;
+        _aprovarHandler = aprovarHandler;
+        _processarHandler = processarHandler;
+        _enviarHandler = enviarHandler;
+        _entregarHandler = entregarHandler;
     }
 
     [HttpGet]
@@ -137,87 +150,75 @@ public class PedidoController : ControllerBase
     [HttpPost("{id:guid}/aprovar")]
     public async Task<IActionResult> Aprovar(Guid id)
     {
-        var pedido = await _context.Pedidos.FirstOrDefaultAsync(p => p.Id == id);
-        if (pedido is null) return NotFound();
-        var result = pedido.Aprovar();
-        if (!result.IsSuccess)
+        var resultado = await _aprovarHandler.HandleAsync(new AprovarPedidoCommand(id));
+        if (!resultado.IsSuccess)
         {
             return Problem(
                 statusCode: StatusCodes.Status422UnprocessableEntity,
                 title: "Transicao de estado invalida",
-                detail: result.ErrorMessage,
+                detail: resultado.ErrorMessage,
                 extensions: new Dictionary<string, object?>
                 {
-                    ["errorCode"] = result.ErrorCode
+                    ["errorCode"] = resultado.ErrorCode
                 }
                 );
         }
-        await _context.SaveChangesAsync();
-        return Ok(pedido);
+        return NoContent();
     }
     [HttpPost("{id:guid}/processar")]
     public async Task<IActionResult> Processar(Guid id)
     {
-        var pedido = await _context.Pedidos.FirstOrDefaultAsync(p => p.Id == id);
-        if (pedido is null) return NotFound();
-        var result = pedido.Processar();
-        if (!result.IsSuccess)
+        var resultado = await _processarHandler.HandleAsync(new ProcessarPedidoCommand(id));
+        if (!resultado.IsSuccess)
         {
             return Problem(
                 statusCode: StatusCodes.Status422UnprocessableEntity,
                 title: "Transicao de estado invalida",
-                detail: result.ErrorMessage,
+                detail: resultado.ErrorMessage,
                 extensions: new Dictionary<string, object?>
                 {
-                    ["errorCode"] = result.ErrorCode
+                    ["errorCode"] = resultado.ErrorCode
                 }
                 );
         }
-        await _context.SaveChangesAsync();
-        return Ok(pedido);
+        return NoContent();
     }
 
     [HttpPost("{id:guid}/enviar")]
     public async Task<IActionResult> Enviar(Guid id)
     {
-        var pedido = await _context.Pedidos.FirstOrDefaultAsync(p => p.Id == id);
-        if (pedido is null) return NotFound();
-        var result = pedido.Enviar();
-        if (!result.IsSuccess)
+        var resultado = await _enviarHandler.HandleAsync(new EnviarPedidoCommand(id));
+        if (!resultado.IsSuccess)
         {
             return Problem(
                 statusCode: StatusCodes.Status422UnprocessableEntity,
                 title: "Transicao de estado invalida",
-                detail: result.ErrorMessage,
+                detail: resultado.ErrorMessage,
                 extensions: new Dictionary<string, object?>
                 {
-                    ["errorCode"] = result.ErrorCode
+                    ["errorCode"] = resultado.ErrorCode
                 }
                 );
         }
-        await _context.SaveChangesAsync();
-        return Ok(pedido);
+        return NoContent();
     }
 
     [HttpPost("{id:guid}/entregar")]
     public async Task<IActionResult> Entregar(Guid id)
     {
-        var pedido = await _context.Pedidos.FirstOrDefaultAsync(p => p.Id == id);
-        if (pedido is null) return NotFound();
-        var result = pedido.Entregar();
-        if (!result.IsSuccess)
+        var resultado = await _entregarHandler.HandleAsync(new EntregarPedidoCommand(id));
+        if (!resultado.IsSuccess)
         {
             return Problem(
                 statusCode: StatusCodes.Status422UnprocessableEntity,
                 title: "Transicao de estado invalida",
-                detail: result.ErrorMessage,
+                detail: resultado.ErrorMessage,
                 extensions: new Dictionary<string, object?>
                 {
-                    ["errorCode"] = result.ErrorCode
+                    ["errorCode"] = resultado.ErrorCode
                 }
                 );
         }
-        await _context.SaveChangesAsync();
-        return Ok(pedido);
+        return NoContent();
     }
 }

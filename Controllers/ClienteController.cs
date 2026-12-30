@@ -1,8 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using PedidosNet.Data;
-using PedidosNet.Models;
-
+using PedidosNet.Infra.Data;
+using PedidosNet.Domain.Entities;
 namespace PedidosNet.Controllers;
 
 // ⚠️ CRUD de apoio — não é o foco pedagógico do curso, por isso ficou

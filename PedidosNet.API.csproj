@@ -9,12 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- EF Core + provider SQLite -->
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.0" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.0">
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-      <PrivateAssets>all</PrivateAssets>
-    </PackageReference>
+
 
     <!--
       Swagger via Swashbuckle. NÃO adicionar Microsoft.AspNetCore.OpenApi aqui:
@@ -22,6 +17,15 @@
 	  Swashbuckle sozinho resolve tudo que este baseline precisa.
     -->
     <PackageReference Include="Swashbuckle.AspNetCore" Version="7.2.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PedidosNet.Application\PedidosNet.Application.csproj" />
+    <ProjectReference Include="..\PedidosNet.Infra\PedidosNet.Infra.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Domain\" />
   </ItemGroup>
 
 </Project>

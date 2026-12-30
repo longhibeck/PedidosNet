@@ -1,3 +1,6 @@
 <Solution>
-  <Project Path="PedidosNet.csproj" />
+  <Project Path="../PedidosNet.Application/PedidosNet.Application.csproj" Id="f4f27533-2f89-4196-8134-c812843958c1" />
+  <Project Path="../PedidosNet.Domain/PedidosNet.Domain.csproj" Id="72762361-a307-4152-a0e7-7fe7ed1f8189" />
+  <Project Path="../PedidosNet.Infra/PedidosNet.Infra.csproj" Id="8673cd1a-c329-4a53-b91f-8b9364db0b45" />
+  <Project Path="PedidosNet.API.csproj" />
 </Solution>
